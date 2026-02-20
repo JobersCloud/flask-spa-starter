@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - Flask SPA Starter</title>
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <script>
+        // Inject theme colors BEFORE CSS to avoid flash
+        (function () {
+            const themes = {
+                'rubi': { primary: '#FF4338', primaryDark: '#D32F2F', primaryLight: '#FF6B6B' },
+                'zafiro': { primary: '#2196F3', primaryDark: '#1565C0', primaryLight: '#64B5F6' },
+                'esmeralda': { primary: '#4CAF50', primaryDark: '#2E7D32', primaryLight: '#81C784' },
+                'amatista': { primary: '#9C27B0', primaryDark: '#6A1B9A', primaryLight: '#BA68C8' },
+                'ambar': { primary: '#FF9800', primaryDark: '#E65100', primaryLight: '#FFB74D' },
+                'grafito': { primary: '#607D8B', primaryDark: '#37474F', primaryLight: '#90A4AE' }
+            };
+            const theme = localStorage.getItem('theme') || 'dark';
+            const colorTheme = localStorage.getItem('colorTheme') || 'rubi';
+            const colors = themes[colorTheme] || themes['rubi'];
+
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-color-theme', colorTheme);
+
+            const style = document.createElement('style');
+            style.id = 'theme-colors-inline';
+            style.textContent = ':root{--primary:' + colors.primary + '!important;--primary-dark:' + colors.primaryDark + '!important;--primary-light:' + colors.primaryLight + '!important}';
+            document.head.appendChild(style);
+        })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-sidebar">
+            <div class="sidebar-content">
+                <img src="assets/logo.png" alt="Logo" class="sidebar-logo">
+                <h2 data-i18n="header.title">Flask SPA Starter</h2>
+                <p><span data-i18n="header.subtitle">Template for building Flask SPA applications</span></p>
+            </div>
+        </div>
+
+        <div class="login-container">
+            <div class="login-box" style="text-align: center;">
+                <!-- Loading state -->
+                <div id="verify-loading">
+                    <div class="spinner" style="margin: 40px auto;"></div>
+                    <p data-i18n="verify.verifying">Verifying your email...</p>
+                </div>
+
+                <!-- Success state -->
+                <div id="verify-success" style="display: none;">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">&#9989;</div>
+                    <h1 data-i18n="verify.successTitle">Email Verified</h1>
+                    <p class="login-subtitle" data-i18n="verify.successMessage">Your email has been verified successfully. You can now login.</p>
+                    <a href="/login" class="btn-login" style="display: inline-block; margin-top: 20px; text-decoration: none;" data-i18n="verify.goToLogin">Go to Login</a>
+                </div>
+
+                <!-- Error state -->
+                <div id="verify-error" style="display: none;">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">&#10060;</div>
+                    <h1 data-i18n="verify.errorTitle">Verification Failed</h1>
+                    <p class="login-subtitle" id="verify-error-message" data-i18n="verify.errorMessage">The verification link is invalid or has expired.</p>
+                    <a href="/login" class="btn-login" style="display: inline-block; margin-top: 20px; text-decoration: none;" data-i18n="verify.goToLogin">Go to Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n/i18n.js"></script>
+    <script>
+        const API_URL = window.location.origin;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            await I18n.init();
+
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get('token');
+
+            if (!token) {
+                showError('No verification token provided.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/api/verify-email?token=${token}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccess();
+                } else {
+                    showError(data.message || data.error || 'Verification failed.');
+                }
+            } catch (error) {
+                showError('Connection error. Please try again later.');
+            }
+        });
+
+        function showSuccess() {
+            document.getElementById('verify-loading').style.display = 'none';
+            document.getElementById('verify-success').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('verify-loading').style.display = 'none';
+            document.getElementById('verify-error').style.display = 'block';
+            if (message) {
+                document.getElementById('verify-error-message').textContent = message;
+            }
+        }
+    </script>
+</body>
+</html>

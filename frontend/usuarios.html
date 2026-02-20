@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es" data-color-theme="none">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Administration</title>
+    <script>
+        (function () {
+            const themes = {
+                'rubi': { primary: '#FF4338', primaryDark: '#D32F2F', primaryLight: '#FF6B6B' },
+                'zafiro': { primary: '#2196F3', primaryDark: '#1565C0', primaryLight: '#64B5F6' },
+                'esmeralda': { primary: '#4CAF50', primaryDark: '#2E7D32', primaryLight: '#81C784' },
+                'amatista': { primary: '#9C27B0', primaryDark: '#6A1B9A', primaryLight: '#BA68C8' },
+                'ambar': { primary: '#FF9800', primaryDark: '#E65100', primaryLight: '#FFB74D' },
+                'grafito': { primary: '#607D8B', primaryDark: '#37474F', primaryLight: '#90A4AE' }
+            };
+            const theme = localStorage.getItem('theme') || 'dark';
+            const colorTheme = localStorage.getItem('colorTheme') || 'rubi';
+            const colors = themes[colorTheme] || themes['rubi'];
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-color-theme', colorTheme);
+            document.documentElement.style.setProperty('--primary', colors.primary, 'important');
+            document.documentElement.style.setProperty('--primary-dark', colors.primaryDark, 'important');
+            document.documentElement.style.setProperty('--primary-light', colors.primaryLight, 'important');
+            const faviconUrl = localStorage.getItem('faviconUrl');
+            if (faviconUrl) { const link = document.createElement('link'); link.rel = 'icon'; link.href = faviconUrl; document.head.appendChild(link); }
+        })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-layout">
+        <header class="top-header">
+            <div class="top-header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebarMobile()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <div class="header-logo">
+                    <img src="assets/logo.png" alt="Logo" id="header-logo">
+                    <span class="header-logo-text" id="header-company-name">App</span>
+                </div>
+                <div class="header-divider"></div>
+                <div><h1 class="top-header-title" data-i18n="users.title">Users</h1></div>
+            </div>
+            <div class="top-header-right">
+                <div class="menu-container">
+                    <button class="menu-btn" id="menu-btn" onclick="toggleUserMenu()">
+                        <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <span class="user-name-display" id="user-name-display">User</span>
+                    </button>
+                    <div class="menu-dropdown" id="menu-dropdown">
+                        <div class="menu-header">
+                            <div class="user-name" id="menu-user-name">User</div>
+                            <div class="user-rol" id="menu-user-rol">user</div>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a class="menu-item" onclick="toggleTheme()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                            <span data-i18n="menu.darkMode">Dark Mode</span>
+                            <span class="menu-theme-icon" id="theme-icon">&#127769;</span>
+                        </a>
+                        <div class="menu-item menu-item-lang">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                            <select id="lang-selector" class="lang-selector-menu" onchange="I18n.setLanguage(this.value)">
+                                <option value="es">Espanol</option><option value="en">English</option><option value="fr">Francais</option>
+                            </select>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <a class="menu-item" onclick="showChangePasswordModal()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <span data-i18n="menu.changePassword">Change Password</span>
+                        </a>
+                        <div class="menu-divider"></div>
+                        <a class="menu-item menu-item-logout" onclick="logout()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            <span data-i18n="menu.logout">Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-vertical-text" data-i18n="header.title">Flask SPA Starter</div>
+            <div class="sidebar-toggle-container"><button class="sidebar-toggle" title="Ctrl+B">&#9776;</button></div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">
+                    <a class="sidebar-item" data-page="index.html" data-tooltip="Home" onclick="SidebarNav.navigateTo('index.html')">
+                        <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
+                        <span class="sidebar-item-text" data-i18n="menu.home">Home</span>
+                    </a>
+                </div>
+                <div class="sidebar-accordion expanded" id="sidebar-admin-section" style="display: none;">
+                    <div class="sidebar-accordion-header" onclick="toggleAccordion(this)">
+                        <div class="sidebar-accordion-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            <span data-i18n="menu.administration">Administration</span>
+                        </div>
+                        <svg class="sidebar-accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="sidebar-accordion-content">
+                        <a class="sidebar-item active" data-page="usuarios.html" data-tooltip="Users" onclick="SidebarNav.navigateTo('usuarios.html')">
+                            <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+                            <span class="sidebar-item-text" data-i18n="menu.users">Users</span>
+                        </a>
+                        <a class="sidebar-item" data-page="auditoria.html" data-tooltip="Audit" onclick="SidebarNav.navigateTo('auditoria.html')">
+                            <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+                            <span class="sidebar-item-text" data-i18n="menu.audit">Audit</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="sidebar-accordion" id="sidebar-config-section" style="display: none;">
+                    <div class="sidebar-accordion-header" onclick="toggleAccordion(this)">
+                        <div class="sidebar-accordion-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            <span data-i18n="menu.settings">Settings</span>
+                        </div>
+                        <svg class="sidebar-accordion-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="sidebar-accordion-content">
+                        <a class="sidebar-item" data-page="email-config.html" data-tooltip="Email" onclick="SidebarNav.navigateTo('email-config.html')">
+                            <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span>
+                            <span class="sidebar-item-text" data-i18n="menu.emailConfig">Email</span>
+                        </a>
+                        <a class="sidebar-item" data-page="parametros.html" data-tooltip="Parameters" onclick="SidebarNav.navigateTo('parametros.html')">
+                            <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></span>
+                            <span class="sidebar-item-text" data-i18n="menu.parameters">Parameters</span>
+                        </a>
+                        <a class="sidebar-item" data-page="api-keys.html" data-tooltip="API Keys" onclick="SidebarNav.navigateTo('api-keys.html')">
+                            <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg></span>
+                            <span class="sidebar-item-text" data-i18n="menu.apiKeys">API Keys</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <a class="sidebar-item" data-tooltip="Logout" onclick="logout()">
+                    <span class="sidebar-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span>
+                    <span class="sidebar-item-text" data-i18n="menu.logout">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay"></div>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <main class="main-content-area">
+                <div id="users-toolbar" style="display: none; padding: 10px 20px;">
+                    <button class="btn-icon btn-icon-primary" onclick="openCreateUserModal()" title="Create user">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    </button>
+                </div>
+                <div id="users-grid"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Role Change Modal -->
+    <div id="role-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-i18n="users.changeRole">Change Role</h2>
+                <button class="modal-close" onclick="closeRoleModal()">&times;</button>
+            </div>
+            <div class="role-modal-content">
+                <div class="form-group">
+                    <label data-i18n="users.role">Role</label>
+                    <select id="new-role-select">
+                        <option value="usuario">Usuario</option>
+                        <option value="administrador">Administrador</option>
+                        <option value="superusuario">Superusuario</option>
+                    </select>
+                </div>
+                <div class="role-modal-actions btn-icon-group">
+                    <button class="btn-icon btn-icon-ghost" onclick="closeRoleModal()" title="Cancel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                    <button class="btn-icon btn-icon-success" onclick="saveRole()" title="Save">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit User Modal -->
+    <div id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="user-modal-title" data-i18n="users.createUser">Create User</h2>
+                <button class="modal-close" onclick="closeUserModal()">&times;</button>
+            </div>
+            <div class="user-modal-content">
+                <form id="user-form" onsubmit="saveUser(event)">
+                    <input type="hidden" id="user-id">
+
+                    <div class="form-group">
+                        <label data-i18n="users.username">Username *</label>
+                        <input type="text" id="user-username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="auth.password">Password *</label>
+                        <input type="password" id="user-password">
+                        <p class="form-help" id="password-help">Minimum 6 characters</p>
+                    </div>
+
+                    <div class="form-group" id="send-email-group" style="display: none;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="user-send-email">
+                            <span data-i18n="users.sendWelcomeEmail">Send welcome email with credentials</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="users.fullName">Full Name</label>
+                        <input type="text" id="user-fullname">
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="users.email">Email</label>
+                        <input type="email" id="user-email">
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="users.country">Country</label>
+                        <select id="user-pais">
+                            <option value="">Select...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="role-group" style="display: none;">
+                        <label data-i18n="users.role">Role</label>
+                        <select id="user-rol">
+                            <option value="usuario">Usuario</option>
+                            <option value="administrador">Administrador</option>
+                            <option value="superusuario">Superusuario</option>
+                        </select>
+                    </div>
+
+                    <div class="user-modal-actions btn-icon-group">
+                        <button type="button" class="btn-icon btn-icon-ghost" onclick="closeUserModal()" title="Cancel">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                        <button type="submit" class="btn-icon btn-icon-success" id="btn-save-user" title="Save">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="change-password-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2 data-i18n="changePassword.title">Change Password</h2>
+                <button class="modal-close" onclick="hideChangePasswordModal()">&times;</button>
+            </div>
+            <div style="padding: 20px;">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label data-i18n="changePassword.currentPassword">Current Password</label>
+                    <input type="password" id="current-password" class="form-control">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label data-i18n="changePassword.newPassword">New Password</label>
+                    <input type="password" id="new-password" class="form-control">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label data-i18n="changePassword.confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirm-password" class="form-control">
+                </div>
+                <div id="change-password-error" style="color: #dc3545; font-size: 0.85rem; margin-bottom: 10px; display: none;"></div>
+                <div id="change-password-success" style="color: #28a745; font-size: 0.85rem; margin-bottom: 10px; display: none;"></div>
+                <button class="btn-primary" onclick="handleVoluntaryPasswordChange()" id="change-password-btn" style="width: 100%;" data-i18n="changePassword.changeButton">Change Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n/i18n.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/grid-filters.js"></script>
+    <script src="js/data-grid.js"></script>
+    <script src="js/page-common.js"></script>
+    <script>
+        // ==================== PAGE: USUARIOS (Admin) ====================
+        const API_URL = PageCommon.API_URL;
+        let users = [];
+        let selectedUserId = null;
+        let editingUserId = null;
+        let paises = [];
+        let grid;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', async function () {
+            PageCommon.loadTheme();
+            await PageCommon.cargarLogoEmpresa();
+            await I18n.init();
+            document.getElementById('lang-selector').value = I18n.currentLang;
+
+            await PageCommon.checkAuth('administrador');
+            await PageCommon.obtenerCsrfToken();
+
+            grid = new DataGrid({
+                el: '#users-grid',
+                columns: [
+                    { key: 'username', label: t('users.username') || 'Username', tipo: 'texto' },
+                    { key: 'full_name', label: t('users.fullName') || 'Full Name', tipo: 'texto' },
+                    { key: 'email', label: t('users.email') || 'Email', tipo: 'texto' },
+                    { key: 'rol', label: t('users.role') || 'Role', tipo: 'texto' },
+                    { key: 'active', label: t('users.status') || 'Status', tipo: 'texto' },
+                    { key: '_actions', label: t('common.actions') || 'Actions', sortable: false, filterable: false }
+                ],
+                renderCell(item, col) {
+                    switch (col.key) {
+                        case 'username':
+                            return `<strong>${item.username}</strong>`;
+                        case 'full_name':
+                            return item.full_name || '-';
+                        case 'email':
+                            return `<div class="email-cell">${item.email || '-'}${item.email ? (item.email_verificado ? '<span class="email-verified" title="Email verified">&#10003;</span>' : '<span class="email-not-verified" title="Email not verified">&#10007;</span>') : ''}</div>`;
+                        case 'rol':
+                            return getRoleBadge(item.rol);
+                        case 'active':
+                            return getStatusBadge(item.active);
+                        case '_actions':
+                            return `<div class="user-actions">${getActionButtons(item)}</div>`;
+                        default:
+                            return null;
+                    }
+                },
+                renderCard(item) {
+                    return `
+                        <div class="user-card">
+                            <div class="user-card-header">
+                                <div>
+                                    <div class="user-card-name">${item.full_name || item.username}</div>
+                                    <div class="user-card-username">@${item.username}</div>
+                                </div>
+                                ${getStatusBadge(item.active)}
+                            </div>
+                            <div class="user-card-info">
+                                <div class="user-card-info-item"><label>Email:</label> ${item.email || '-'}</div>
+                                <div class="user-card-info-item"><label>${t('users.role') || 'Role'}:</label> ${getRoleBadge(item.rol)}</div>
+                                <div class="user-card-info-item"><label>${t('users.country') || 'Country'}:</label> ${getPaisNombre(item.pais)}</div>
+                            </div>
+                            <div class="user-card-actions">${getActionButtons(item)}</div>
+                        </div>`;
+                },
+                defaultSort: { column: 'username', direction: 'ASC' },
+                storageKey: 'filtrosGuardados_usuarios',
+                tableClass: 'users-table',
+                emptyIcon: '&#128101;',
+                emptyText: t('common.noData') || 'No users found',
+                loadingText: t('common.loading') || 'Loading users...'
+            });
+
+            await Promise.all([loadPaises(), loadUsers()]);
+
+            // Apply filter if coming from audit page with ?buscar= param
+            const urlBuscar = new URLSearchParams(window.location.search).get('buscar');
+            if (urlBuscar) {
+                const gf = grid.getFilters();
+                if (gf) {
+                    gf.filtrosColumna.push({ columna: 'username', operador: 'contiene', valorDesde: urlBuscar });
+                    gf._notifyFilterChange();
+                }
+            }
+        });
+
+        // ==================== LOAD USERS ====================
+        async function loadUsers() {
+            grid.showLoading();
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios`, { credentials: 'include' });
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        alert(t('errors.forbidden') || 'Access denied');
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    throw new Error('Error loading users');
+                }
+                const data = await response.json();
+                users = data.usuarios || [];
+                document.getElementById('users-toolbar').style.display = users.length > 0 ? 'flex' : 'none';
+                grid.setData(users);
+            } catch (error) {
+                console.error('Error loading users:', error);
+                grid.setData([]);
+            }
+        }
+
+        // ==================== COUNTRIES ====================
+        async function loadPaises() {
+            try {
+                const response = await fetch(`${API_URL}/api/paises`);
+                if (response.ok) {
+                    paises = await response.json();
+                    const select = document.getElementById('user-pais');
+                    select.innerHTML = '<option value="">Select...</option>' +
+                        paises.map(p => `<option value="${p.alfa2}">${p.nombre}</option>`).join('');
+                }
+            } catch (e) {
+                console.error('Error loading countries:', e);
+            }
+        }
+
+        function getPaisNombre(codigo) {
+            if (!codigo) return '-';
+            const p = paises.find(p => p.alfa2 === codigo);
+            return p ? p.nombre : codigo;
+        }
+
+        // ==================== BADGES & BUTTONS ====================
+        function getRoleBadge(role) {
+            const roleLabels = {
+                'usuario': t('users.roleUser') || 'User',
+                'administrador': t('users.roleAdmin') || 'Admin',
+                'superusuario': t('users.roleSuperuser') || 'Superuser'
+            };
+            const cls = role === 'superusuario' ? 'role-superuser' : role === 'administrador' ? 'role-admin' : 'role-user';
+            return `<span class="role-badge ${cls}">${roleLabels[role] || role}</span>`;
+        }
+
+        function getStatusBadge(isActive) {
+            return isActive
+                ? `<span class="status-badge status-active">${t('users.active') || 'Active'}</span>`
+                : `<span class="status-badge status-inactive">${t('users.inactive') || 'Inactive'}</span>`;
+        }
+
+        function getActionButtons(user) {
+            const currentUser = PageCommon.getCurrentUser();
+            let buttons = '';
+
+            // Edit button
+            buttons += `<button class="btn-icon btn-icon-primary btn-icon-sm" onclick="openEditUserModal(${user.id})" title="${t('common.edit') || 'Edit'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>`;
+
+            // Activate / Deactivate button
+            if (user.active) {
+                buttons += `<button class="btn-icon btn-icon-danger btn-icon-sm" onclick="deactivateUser(${user.id})" title="${t('users.deactivate') || 'Deactivate'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                </button>`;
+            } else {
+                buttons += `<button class="btn-icon btn-icon-success btn-icon-sm" onclick="activateUser(${user.id})" title="${t('users.activate') || 'Activate'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </button>`;
+            }
+
+            // Verify email button (if email exists but not verified)
+            if (user.email && !user.email_verificado) {
+                buttons += `<button class="btn-icon btn-icon-warning btn-icon-sm" onclick="toggleVerification(${user.id}, true)" title="Verify email">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </button>`;
+            }
+
+            // Change role button
+            buttons += `<button class="btn-icon btn-icon-info btn-icon-sm" onclick="openRoleModal(${user.id}, '${user.rol}')" title="${t('users.changeRole') || 'Change Role'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </button>`;
+
+            // Delete button (superuser only)
+            if (currentUser && currentUser.rol === 'superusuario') {
+                buttons += `<button class="btn-icon btn-icon-danger btn-icon-sm" onclick="deleteUser(${user.id}, '${user.username}')" title="${t('common.delete') || 'Delete'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </button>`;
+            }
+
+            return buttons;
+        }
+
+        // ==================== ACTIVATE / DEACTIVATE ====================
+        async function activateUser(userId) {
+            if (!confirm(t('users.confirmActivate') || 'Activate this user?')) return;
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/${userId}/activar`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'X-CSRF-Token': PageCommon.getCsrfToken() }
+                });
+                if (!response.ok) throw new Error('Error activating user');
+                const idx = users.findIndex(u => u.id === userId);
+                if (idx !== -1) users[idx].active = true;
+                grid.setData(users);
+            } catch (error) {
+                alert(t('errors.generic') || 'Error activating user');
+            }
+        }
+
+        async function deactivateUser(userId) {
+            if (!confirm(t('users.confirmDeactivate') || 'Deactivate this user?')) return;
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/${userId}/desactivar`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'X-CSRF-Token': PageCommon.getCsrfToken() }
+                });
+                if (!response.ok) throw new Error('Error deactivating user');
+                const idx = users.findIndex(u => u.id === userId);
+                if (idx !== -1) users[idx].active = false;
+                grid.setData(users);
+            } catch (error) {
+                alert(t('errors.generic') || 'Error deactivating user');
+            }
+        }
+
+        async function deleteUser(userId, username) {
+            if (!confirm(`Are you sure you want to delete user "${username}" and ALL their data?`)) return;
+            const secondConfirm = prompt(`To confirm, type the username: ${username}`);
+            if (secondConfirm !== username) {
+                alert('Username does not match.');
+                return;
+            }
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/${userId}`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: { 'X-CSRF-Token': PageCommon.getCsrfToken() }
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Error deleting user');
+                alert(`User "${username}" deleted successfully.`);
+                users = users.filter(u => u.id !== userId);
+                grid.setData(users);
+            } catch (error) {
+                alert('Error deleting user: ' + error.message);
+            }
+        }
+
+        async function toggleVerification(userId, verificado) {
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/${userId}/verificacion-email`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': PageCommon.getCsrfToken()
+                    },
+                    body: JSON.stringify({ verificado })
+                });
+                if (!response.ok) throw new Error('Error toggling verification');
+                const idx = users.findIndex(u => u.id === userId);
+                if (idx !== -1) users[idx].email_verificado = verificado;
+                grid.setData(users);
+            } catch (error) {
+                alert(t('errors.generic') || 'Error changing verification status');
+            }
+        }
+
+        // ==================== ROLE MODAL ====================
+        function openRoleModal(userId, currentRole) {
+            selectedUserId = userId;
+            document.getElementById('new-role-select').value = currentRole;
+            document.getElementById('role-modal').style.display = 'flex';
+        }
+
+        function closeRoleModal() {
+            document.getElementById('role-modal').style.display = 'none';
+            selectedUserId = null;
+        }
+
+        async function saveRole() {
+            const newRole = document.getElementById('new-role-select').value;
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/${selectedUserId}/rol`, {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': PageCommon.getCsrfToken()
+                    },
+                    body: JSON.stringify({ rol: newRole })
+                });
+                if (!response.ok) throw new Error('Error changing role');
+                const idx = users.findIndex(u => u.id === selectedUserId);
+                if (idx !== -1) users[idx].rol = newRole;
+                closeRoleModal();
+                grid.setData(users);
+            } catch (error) {
+                alert(t('errors.generic') || 'Error changing role');
+            }
+        }
+
+        // ==================== CREATE / EDIT USER MODAL ====================
+        function openCreateUserModal() {
+            editingUserId = null;
+            document.getElementById('user-modal-title').textContent = t('users.createUser') || 'Create User';
+            document.getElementById('user-form').reset();
+            document.getElementById('user-id').value = '';
+            document.getElementById('user-password').required = true;
+            document.getElementById('password-help').textContent = 'Minimum 6 characters';
+            document.getElementById('send-email-group').style.display = 'block';
+            const currentUser = PageCommon.getCurrentUser();
+            document.getElementById('role-group').style.display =
+                (currentUser && currentUser.rol === 'superusuario') ? 'block' : 'none';
+            document.getElementById('user-modal').style.display = 'flex';
+        }
+
+        async function openEditUserModal(userId) {
+            editingUserId = userId;
+            document.getElementById('user-modal-title').textContent = t('users.editUser') || 'Edit User';
+            document.getElementById('user-password').required = false;
+            document.getElementById('password-help').textContent = 'Leave empty to keep current password';
+            document.getElementById('send-email-group').style.display = 'none';
+            const currentUser = PageCommon.getCurrentUser();
+            document.getElementById('role-group').style.display =
+                (currentUser && currentUser.rol === 'superusuario') ? 'block' : 'none';
+            try {
+                const response = await fetch(`${API_URL}/api/usuarios/${userId}`, { credentials: 'include' });
+                if (!response.ok) throw new Error('Error loading user');
+                const data = await response.json();
+                const user = data.usuario;
+                document.getElementById('user-id').value = user.id;
+                document.getElementById('user-username').value = user.username;
+                document.getElementById('user-password').value = '';
+                document.getElementById('user-fullname').value = user.full_name || '';
+                document.getElementById('user-email').value = user.email || '';
+                document.getElementById('user-pais').value = user.pais || '';
+                document.getElementById('user-rol').value = user.rol || 'usuario';
+                document.getElementById('user-modal').style.display = 'flex';
+            } catch (error) {
+                alert(t('errors.generic') || 'Error loading user data');
+            }
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').style.display = 'none';
+            editingUserId = null;
+        }
+
+        async function saveUser(event) {
+            event.preventDefault();
+            const userData = {
+                username: document.getElementById('user-username').value.trim(),
+                full_name: document.getElementById('user-fullname').value.trim(),
+                email: document.getElementById('user-email').value.trim(),
+                pais: document.getElementById('user-pais').value
+            };
+            const password = document.getElementById('user-password').value;
+            const currentUser = PageCommon.getCurrentUser();
+            if (currentUser && currentUser.rol === 'superusuario') {
+                userData.rol = document.getElementById('user-rol').value;
+            }
+
+            if (editingUserId) {
+                // Update existing user
+                if (password) userData.password = password;
+                try {
+                    const response = await fetch(`${API_URL}/api/usuarios/${editingUserId}`, {
+                        method: 'PUT',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': PageCommon.getCsrfToken()
+                        },
+                        body: JSON.stringify(userData)
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Error updating user');
+                    closeUserModal();
+                    await loadUsers();
+                } catch (error) {
+                    alert('Error: ' + error.message);
+                }
+            } else {
+                // Create new user
+                userData.password = password;
+                userData.enviar_email = document.getElementById('user-send-email').checked;
+                try {
+                    const response = await fetch(`${API_URL}/api/usuarios`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': PageCommon.getCsrfToken()
+                        },
+                        body: JSON.stringify(userData)
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Error creating user');
+                    closeUserModal();
+                    await loadUsers();
+                } catch (error) {
+                    alert('Error: ' + error.message);
+                }
+            }
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('role-modal').addEventListener('click', function (e) {
+            if (e.target === this) closeRoleModal();
+        });
+        document.getElementById('user-modal').addEventListener('click', function (e) {
+            if (e.target === this) closeUserModal();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const gf = grid?.getFilters();
+                if (gf) gf.cerrarPopupFiltro();
+                closeRoleModal();
+                closeUserModal();
+                hideChangePasswordModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Flask SPA Starter</title>
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <script>
+        // Inject theme colors BEFORE CSS to avoid flash
+        (function () {
+            const themes = {
+                'rubi': { primary: '#FF4338', primaryDark: '#D32F2F', primaryLight: '#FF6B6B' },
+                'zafiro': { primary: '#2196F3', primaryDark: '#1565C0', primaryLight: '#64B5F6' },
+                'esmeralda': { primary: '#4CAF50', primaryDark: '#2E7D32', primaryLight: '#81C784' },
+                'amatista': { primary: '#9C27B0', primaryDark: '#6A1B9A', primaryLight: '#BA68C8' },
+                'ambar': { primary: '#FF9800', primaryDark: '#E65100', primaryLight: '#FFB74D' },
+                'grafito': { primary: '#607D8B', primaryDark: '#37474F', primaryLight: '#90A4AE' }
+            };
+            const theme = localStorage.getItem('theme') || 'dark';
+            const colorTheme = localStorage.getItem('colorTheme') || 'rubi';
+            const colors = themes[colorTheme] || themes['rubi'];
+
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-color-theme', colorTheme);
+
+            const style = document.createElement('style');
+            style.id = 'theme-colors-inline';
+            style.textContent = ':root{--primary:' + colors.primary + '!important;--primary-dark:' + colors.primaryDark + '!important;--primary-light:' + colors.primaryLight + '!important}';
+            document.head.appendChild(style);
+        })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Language and theme selector -->
+    <div class="login-top-controls">
+        <div class="theme-toggle-login">
+            <span class="theme-icon" id="theme-icon" onclick="toggleThemeRegister()">&#9728;&#65039;</span>
+            <label class="switch">
+                <input type="checkbox" id="theme-switch" checked onchange="toggleThemeRegister()">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <select id="lang-selector" class="lang-selector" onchange="I18n.setLanguage(this.value)">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+        </select>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-sidebar">
+            <div class="sidebar-content">
+                <img src="assets/logo.png" alt="Logo" class="sidebar-logo">
+                <h2 data-i18n="header.title">Flask SPA Starter</h2>
+                <p><span data-i18n="header.subtitle">Template for building Flask SPA applications</span></p>
+            </div>
+        </div>
+
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <img src="assets/logo.png" alt="Logo" class="mobile-logo">
+                    <h1 data-i18n="auth.registerTitle">Create Account</h1>
+                    <p class="login-subtitle" data-i18n="auth.registerSubtitle">Fill in your details to register</p>
+                </div>
+
+                <div id="alert-container"></div>
+
+                <form class="login-form" id="register-form" method="POST" action="#">
+                    <div class="form-group">
+                        <label for="username" data-i18n="auth.username">Username</label>
+                        <input type="text" id="username" name="username" required autocomplete="username"
+                            data-i18n-placeholder="authPlaceholders.username" placeholder="Choose a username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required autocomplete="email"
+                            data-i18n-placeholder="authPlaceholders.email" placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="full_name" data-i18n="auth.fullName">Full Name</label>
+                        <input type="text" id="full_name" name="full_name"
+                            data-i18n-placeholder="authPlaceholders.fullName" placeholder="Your full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pais" data-i18n="auth.country">Country</label>
+                        <select id="pais" name="pais">
+                            <option value="" data-i18n="auth.selectCountry">Select a country...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" data-i18n="auth.password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" required autocomplete="new-password"
+                                data-i18n-placeholder="authPlaceholders.password" placeholder="Minimum 6 characters">
+                            <button type="button" class="password-toggle" onclick="togglePasswordRegister('password', this)" aria-label="Show password">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm-password" data-i18n="auth.confirmPassword">Confirm Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="confirm-password" name="confirm-password" required autocomplete="new-password"
+                                data-i18n-placeholder="authPlaceholders.confirmPassword" placeholder="Repeat your password">
+                            <button type="button" class="password-toggle" onclick="togglePasswordRegister('confirm-password', this)" aria-label="Show password">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btn-register" data-i18n="auth.registerButton">
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="login-link" style="margin-top: 15px;">
+                    <span data-i18n="auth.haveAccount">Already have an account?</span>
+                    <a href="/login" data-i18n="auth.loginLink">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n/i18n.js"></script>
+    <script src="js/register.js"></script>
+</body>
+</html>
